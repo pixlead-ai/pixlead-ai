@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixLead AI — Connected Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>body { font-family: system-ui, sans-serif; }</style>
+</head>
+<body class="bg-gray-50">
+  <div class="max-w-6xl mx-auto p-8">
+    <header class="mb-8 flex justify-between items-center">
+      <div>
+        <h1 class="text-3xl font-bold">PixLead AI</h1>
+        <p class="text-gray-500">Connected to Backend</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="user-role" class="text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full"></span>
+        <button onclick="logout()" class="text-sm text-gray-500 hover:text-red-600">Logout</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-4 gap-4 mb-8" id="stats">
+      <div class="bg-white p-5 rounded-xl border">
+        <p class="text-sm text-gray-500">Total Leads</p>
+        <p class="text-2xl font-bold" id="total-leads">-</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border">
+        <p class="text-sm text-gray-500">Emails Sent</p>
+        <p class="text-2xl font-bold" id="emails-sent">-</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border">
+        <p class="text-sm text-gray-500">Replies</p>
+        <p class="text-2xl font-bold" id="replies">-</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border">
+        <p class="text-sm text-gray-500">Meetings</p>
+        <p class="text-2xl font-bold" id="meetings">-</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold">Leads</h2>
+        <button onclick="loadLeads()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Refresh</button>
+      </div>
+      <div id="leads-table">Loading...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:8000";
+    const token = localStorage.getItem("token");
+
+    // Protect the page
+    if (!token) {
+      window.location.href = "login.html";
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_URL}/stats`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const data = await res.json();
+        document.getElementById("total-leads").textContent = data.total_leads;
+        document.getElementById("emails-sent").textContent = data.emails_sent;
+        document.getElementById("replies").textContent = data.replies;
+        document.getElementById("meetings").textContent = data.meetings_booked;
+      } catch (e) {
+        console.error("Stats error", e);
+      }
+    }
+
+    async function loadLeads() {
+      try {
+        const res = await fetch(`${API_URL}/leads`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        const leads = await res.json();
+        
+        let html = `<table class="w-full text-sm">
+          <thead class="text-left text-gray-500 border-b">
+            <tr><th class="pb-2">Company</th><th>Contact</th><th>Status</th><th>Score</th></tr>
+          </thead><tbody>`;
+        
+        leads.forEach(lead => {
+          html += `<tr class="border-b">
+            <td class="py-3 font-medium">${lead.company}</td>
+            <td>${lead.contact_name}</td>
+            <td><span class="px-2 py-1 bg-gray-100 rounded text-xs">${lead.status}</span></td>
+            <td>${lead.score}</td>
+          </tr>`;
+        });
+        
+        html += "</tbody></table>";
+        document.getElementById("leads-table").innerHTML = html;
+      } catch (e) {
+        document.getElementById("leads-table").innerHTML = "<p class='text-red-500'>Error loading leads</p>";
+      }
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+      window.location.href = "login.html";
+    }
+
+    // Show user role
+    const role = localStorage.getItem("role") || "User";
+    document.getElementById("user-role").textContent = role;
+
+    // Load on start
+    loadStats();
+    loadLeads();
+  </script>
+</body>
+</html>

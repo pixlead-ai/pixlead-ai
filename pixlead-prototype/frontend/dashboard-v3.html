@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PixLead AI — Full Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="bg-gray-50">
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white p-6 hidden md:block">
+      <div class="text-2xl font-bold mb-8 flex items-center gap-2">
+        <span class="bg-blue-500 w-8 h-8 rounded-lg flex items-center justify-center text-sm font-bold">P</span>
+        PixLead AI
+      </div>
+      <nav class="space-y-1 text-sm">
+        <a href="#" onclick="showPage('dashboard')" class="block py-2.5 px-4 rounded-lg bg-blue-600 font-medium">Dashboard</a>
+        <a href="#" onclick="showPage('leads')" class="block py-2.5 px-4 rounded-lg hover:bg-slate-800">Leads</a>
+        <a href="#" onclick="showPage('outreach')" class="block py-2.5 px-4 rounded-lg hover:bg-slate-800">Outreach</a>
+        <a href="#" onclick="showPage('meetings')" class="block py-2.5 px-4 rounded-lg hover:bg-slate-800">Meetings</a>
+        <a href="#" onclick="showPage('agents')" class="block py-2.5 px-4 rounded-lg hover:bg-slate-800">Agents</a>
+        <a href="#" class="block py-2.5 px-4 rounded-lg hover:bg-slate-800">Settings</a>
+      </nav>
+      <div class="mt-10 text-xs text-slate-400">
+        Logged in as<br><span class="text-white font-medium">Marketing Head</span>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-8">
+      <!-- Dashboard Page -->
+      <div id="page-dashboard">
+        <header class="flex justify-between items-center mb-8">
+          <div>
+            <h1 class="text-3xl font-bold">Dashboard</h1>
+            <p class="text-gray-500">Real-time overview of PixLead AI</p>
+          </div>
+          <div class="bg-green-100 text-green-800 px-4 py-1.5 rounded-full text-sm font-medium">All Agents Active</div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <p class="text-sm text-gray-500">Today's Leads</p>
+            <p class="text-3xl font-bold">42</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <p class="text-sm text-gray-500">Emails Sent</p>
+            <p class="text-3xl font-bold">38</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <p class="text-sm text-gray-500">Replies</p>
+            <p class="text-3xl font-bold">7</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border shadow-sm">
+            <p class="text-sm text-gray-500">Meetings</p>
+            <p class="text-3xl font-bold">2</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border shadow-sm p-6">
+          <h2 class="text-xl font-semibold mb-4">Recent Leads</h2>
+          <table class="w-full text-sm">
+            <thead class="text-left text-gray-500 border-b">
+              <tr>
+                <th class="pb-3">Company</th>
+                <th class="pb-3">Contact</th>
+                <th class="pb-3">Status</th>
+                <th class="pb-3">Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b"><td class="py-3 font-medium">AKD Group</td><td>Ahmed Khan</td><td><span class="bg-green-100 text-green-800 px-2 py-0.5 rounded text-xs">Email Sent</span></td><td>92</td></tr>
+              <tr class="border-b"><td class="py-3 font-medium">DHA Lahore</td><td>Sarah Malik</td><td><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-xs">Research Done</span></td><td>87</td></tr>
+              <tr class="border-b"><td class="py-3 font-medium">Emaar Properties</td><td>Omar Al Farsi</td><td><span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded text-xs">Reply Received</span></td><td>95</td></tr>
+              <tr><td class="py-3 font-medium">Bahria Town</td><td>Hassan Raza</td><td><span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded text-xs">Meeting Booked</span></td><td>89</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Meetings Page -->
+      <div id="page-meetings" class="hidden">
+        <h1 class="text-3xl font-bold mb-6">Meetings</h1>
+        <div class="bg-white rounded-xl border shadow-sm p-6">
+          <div class="space-y-4">
+            <div class="border rounded-lg p-4 flex justify-between items-center">
+              <div>
+                <p class="font-medium">Bahria Town — Hassan Raza</p>
+                <p class="text-sm text-gray-500">Tomorrow, 11:00 AM • Brief ready</p>
+              </div>
+              <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs">Booked</span>
+            </div>
+            <div class="border rounded-lg p-4 flex justify-between items-center">
+              <div>
+                <p class="font-medium">Emaar Properties — Omar Al Farsi</p>
+                <p class="text-sm text-gray-500">Friday, 3:30 PM • High intent</p>
+              </div>
+              <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs">Pending Confirm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agents Page -->
+      <div id="page-agents" class="hidden">
+        <h1 class="text-3xl font-bold mb-6">Agents</h1>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-xl border">
+            <h3 class="font-semibold">Lead Generation Agent</h3>
+            <p class="text-sm text-gray-500 mt-1">Running • Last run: 2 hours ago</p>
+            <p class="mt-3 text-sm">Generated 42 qualified leads today</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border">
+            <h3 class="font-semibold">Research & Personalization</h3>
+            <p class="text-sm text-gray-500 mt-1">Active</p>
+            <p class="mt-3 text-sm">Completed research on 38 leads</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border">
+            <h3 class="font-semibold">Outreach Agent</h3>
+            <p class="text-sm text-gray-500 mt-1">Automatic Mode</p>
+            <p class="mt-3 text-sm">38 emails sent from marketing mailboxes</p>
+          </div>
+          <div class="bg-white p-6 rounded-xl border">
+            <h3 class="font-semibold">Meeting Booking Agent</h3>
+            <p class="text-sm text-gray-500 mt-1">Standby</p>
+            <p class="mt-3 text-sm">2 meetings booked this week</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function showPage(page) {
+      document.querySelectorAll('[id^="page-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById('page-' + page).classList.remove('hidden');
+      
+      // Update sidebar active state
+      document.querySelectorAll('aside nav a').forEach(a => a.classList.remove('bg-blue-600'));
+      event.target.classList.add('bg-blue-600');
+    }
+  </script>
+</body>
+</html>
