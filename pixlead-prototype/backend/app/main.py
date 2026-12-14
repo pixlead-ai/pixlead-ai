@@ -1,10 +1,12 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
 from datetime import datetime
 import random
 import os
+import csv
+import io
 
 from .auth import login, LoginRequest, get_current_user
 from .ai_service import ai_service
@@ -100,6 +102,8 @@ leads_db: List[Lead] = [
 
 agent_logs: List[AgentLog] = []
 
+from .email_service import email_service
+
 # ==================== Endpoints ====================
 @app.post("/login")
 def login_endpoint(request: LoginRequest):
@@ -139,6 +143,65 @@ def get_stats():
         "meetings_booked": len([l for l in leads_db if l.status == "Meeting Booked"]),
         "agents_active": True
     }
+
+@app.post("/leads/import")
+async def import_leads(file: UploadFile = File(...)):
+    """Import leads from CSV file (Apollo export)"""
+    if not file.filename.endswith('.csv'):
+        raise HTTPException(status_code=400, detail="Only CSV files allowed")
+    
+    content = await file.read()
+    decoded = content.decode('utf-8')
+    reader = csv.DictReader(io.StringIO(decoded))
+    
+    imported = 0
+    for row in reader:
+        # Map common Apollo CSV columns
+        company = row.get('Company') or row.get('company') or row.get('Organization') or "Unknown"
+        name = row.get('Name') or row.get('First Name', '') + ' ' + row.get('Last Name', '') or row.get('contact_name') or "Unknown"
+        title = row.get('Title') or row.get('title') or row.get('Job Title')
+        email = row.get('Email') or row.get('email')
+        linkedin = row.get('LinkedIn') or row.get('linkedin') or row.get('LinkedIn URL')
+        
+        new_id = max([l.id for l in leads_db], default=0) + 1
+        leads_db.append(Lead(
+            id=new_id,
+            company=company.strip(),
+            contact_name=name.strip(),
+            title=title,
+            email=email,
+            linkedin=linkedin,
+            status="New",
+            score=random.randint(60, 95)
+        ))
+        imported += 1
+    
+    agent_logs.append(AgentLog(agent="Import", action=f"Imported {imported} leads from CSV"))
+    return {"message": f"Imported {imported} leads", "total_leads": len(leads_db)}
+
+@app.post("/leads/{lead_id}/send-email")
+def send_lead_email(lead_id: int):
+    """Send personalized email to a lead"""
+    for lead in leads_db:
+        if lead.id == lead_id:
+            if not lead.email:
+                raise HTTPException(status_code=400, detail="Lead has no email")
+            if not lead.personalized_email:
+                lead.personalized_email = generate_personalized_email(lead)
+            
+            success = email_service.send_email(
+                to_email=lead.email,
+                subject=f"Visualization Partnership - {lead.company}",
+                body=lead.personalized_email
+            )
+            
+            if success:
+                lead.status = "Email Sent"
+                agent_logs.append(AgentLog(agent="Outreach", action=f"Email sent to {lead.company}"))
+                return {"status": "sent", "to": lead.email}
+            else:
+                raise HTTPException(status_code=500, detail="Failed to send email")
+    raise HTTPException(status_code=404, detail="Lead not found")
 
 @app.get("/agents/status")
 def agents_status():
