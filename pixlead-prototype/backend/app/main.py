@@ -22,13 +22,14 @@ except ImportError:
 
 app = FastAPI(title="PixLead AI", version="1.3.0")
 
-# CORS - Allow frontend to connect
+# CORS - Allow all origins
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 
 @app.on_event("startup")

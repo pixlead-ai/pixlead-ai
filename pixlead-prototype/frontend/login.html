@@ -46,24 +46,28 @@
       const errorEl = document.getElementById("error");
 
       try {
-        const res = await fetch("http://localhost:8000/login", {
+        const res = await fetch("https://pixlead-ai.onrender.com/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ username, password })
         });
 
-        if (!res.ok) throw new Error("Invalid credentials");
-
         const data = await res.json();
+        
+        if (!res.ok) {
+          console.error("Login failed:", data);
+          throw new Error(data.detail || "Invalid credentials");
+        }
+
         localStorage.setItem("token", data.access_token);
         localStorage.setItem("role", data.role);
         
-        // Small delay to ensure storage is set
         setTimeout(() => {
           window.location.href = "connected-dashboard.html";
         }, 100);
       } catch (err) {
-        errorEl.textContent = "Invalid username or password";
+        console.error("Login error:", err);
+        errorEl.textContent = err.message || "Invalid username or password";
         errorEl.classList.remove("hidden");
       }
     });
